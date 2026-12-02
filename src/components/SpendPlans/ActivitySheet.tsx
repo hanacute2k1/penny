@@ -23,6 +23,8 @@ type Props = {
   onClose: () => void;
 };
 
+/** Day-picker value for "if there's time": the place goes on no day. */
+const MAYBE = 'maybe';
 const STAY_CHECK_IN = '14:00';
 const STAY_CHECK_OUT = '12:00';
 
@@ -67,6 +69,7 @@ function SheetBody({ days, defaultDate, prefill, initial, onSave, onDelete, onCl
   const [place, setPlace] = useState(seed.place ?? '');
   const [map, setMap] = useState(mapValue(seed.mapUrl, seed.lat, seed.lng));
   const [note, setNote] = useState(seed.note ?? '');
+  const [maybe, setMaybe] = useState(Boolean(seed.maybe));
 
   const isStay = kind === 'stay';
   const isMove = kind === 'move';
@@ -81,6 +84,8 @@ function SheetBody({ days, defaultDate, prefill, initial, onSave, onDelete, onCl
 
   function pickKind(value: PlanActivityKind) {
     setKind(value);
+    // A stay or a ride needs its days.
+    if (value === 'stay' || value === 'move') setMaybe(false);
     if (!isNew) return;
     if (value === 'stay') {
       // A new stay starts with the usual hotel times and a one-night stay.
@@ -93,6 +98,11 @@ function SheetBody({ days, defaultDate, prefill, initial, onSave, onDelete, onCl
   }
 
   function pickDate(value: string) {
+    if (value === MAYBE) {
+      setMaybe(true);
+      return;
+    }
+    setMaybe(false);
     setDate(value);
     if (isStay && endDate && endDate <= value) setEndDate(nextDay(value) ?? '');
     if (isMove && (!endDate || endDate < value)) setEndDate(value);
@@ -108,8 +118,10 @@ function SheetBody({ days, defaultDate, prefill, initial, onSave, onDelete, onCl
     onSave({
       kind,
       title: title.trim() || placeText || fromText,
-      date,
-      time: time || undefined,
+      // Kept on the first day so it has a valid date, but shown on none.
+      date: maybe ? (days[0] ?? date) : date,
+      time: maybe ? undefined : time || undefined,
+      maybe: maybe || undefined,
       place: placeText,
       mapUrl: map.url,
       lat: map.point?.lat,
@@ -145,12 +157,22 @@ function SheetBody({ days, defaultDate, prefill, initial, onSave, onDelete, onCl
     timeValue: string,
     onTime: (v: string) => void,
     allowNone = false,
+    allowMaybe = false,
   ) => (
-    <div className="mb-4 grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-3">
+    <div
+      className={`mb-4 grid gap-3 ${
+        allowMaybe && maybe ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]'
+      }`}
+    >
       <label className="block min-w-0">
         <span className="field-label mb-1.5 block">{dayText}</span>
-        <select value={dayValue} onChange={(e) => onDay(e.target.value)} className={fieldClass}>
+        <select
+          value={allowMaybe && maybe ? MAYBE : dayValue}
+          onChange={(e) => onDay(e.target.value)}
+          className={fieldClass}
+        >
           {allowNone ? <option value="">—</option> : null}
+          {allowMaybe ? <option value={MAYBE}>{sp.maybeDay}</option> : null}
           {options.map((day) => (
             <option key={day} value={day}>
               {dayLabel(day)}
@@ -158,16 +180,18 @@ function SheetBody({ days, defaultDate, prefill, initial, onSave, onDelete, onCl
           ))}
         </select>
       </label>
-      <label className="block min-w-0">
-        <span className="field-label mb-1.5 block">{timeText}</span>
-        <input
-          type="time"
-          value={timeValue}
-          disabled={allowNone && !dayValue}
-          onChange={(e) => onTime(e.target.value)}
-          className={`${fieldClass} disabled:opacity-40`}
-        />
-      </label>
+      {allowMaybe && maybe ? null : (
+        <label className="block min-w-0">
+          <span className="field-label mb-1.5 block">{timeText}</span>
+          <input
+            type="time"
+            value={timeValue}
+            disabled={allowNone && !dayValue}
+            onChange={(e) => onTime(e.target.value)}
+            className={`${fieldClass} disabled:opacity-40`}
+          />
+        </label>
+      )}
     </div>
   );
 
@@ -223,9 +247,12 @@ function SheetBody({ days, defaultDate, prefill, initial, onSave, onDelete, onCl
           date,
           pickDate,
           dayOptions,
-          time,
+          maybe ? '' : time,
           setTime,
+          false,
+          !isStay,
         )}
+        {maybe ? <p className="-mt-2 mb-4 text-sm text-ink-muted">{sp.maybeFieldHint}</p> : null}
         {isStay && endOptions.length
           ? dayAndTime(
               sp.checkOutDay,
@@ -246,7 +273,10 @@ function SheetBody({ days, defaultDate, prefill, initial, onSave, onDelete, onCl
   }
 
   return (
-    <Sheet title={initial ? sp.editActivity : sp.addActivity} onClose={onClose}>
+    <Sheet
+      title={initial ? sp.editActivity : maybe ? sp.addMaybe : sp.addActivity}
+      onClose={onClose}
+    >
       <form
         onSubmit={(e) => {
           e.preventDefault();

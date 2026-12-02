@@ -32,7 +32,7 @@ export function Sheet({ title, onClose, wide = false, children }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`animate-sheet relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] bg-surface-solid px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[var(--shadow)] md:rounded-3xl md:px-6 md:pb-6 md:pt-5 ${
+        className={`animate-sheet relative max-h-[92dvh] w-full overflow-y-auto overflow-x-hidden rounded-t-[28px] bg-surface-solid px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[var(--shadow)] md:rounded-3xl md:px-6 md:pb-6 md:pt-5 ${
           wide ? 'max-w-lg' : 'max-w-md'
         }`}
       >

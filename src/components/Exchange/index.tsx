@@ -222,7 +222,7 @@ function CurrencyBox({
           <select
             value={code}
             onChange={(e) => onPick(e.target.value as FxCode)}
-            className="min-h-11 rounded-xl border border-line bg-surface px-2 text-[0.9375rem] font-semibold outline-none focus:border-accent"
+            className="min-h-11 rounded-xl border border-line bg-surface px-2 text-[max(16px,0.9375rem)] font-semibold outline-none focus:border-accent"
           >
             {FX_CODES.map((c) => (
               <option key={c} value={c}>

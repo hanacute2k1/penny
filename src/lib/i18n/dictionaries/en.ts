@@ -257,6 +257,11 @@ export type Dictionary = {
     dayEmpty: string;
     unscheduled: string;
     unscheduledHint: string;
+    maybeTitle: string;
+    maybeHint: string;
+    addMaybe: string;
+    maybeDay: string;
+    maybeFieldHint: string;
     deleteActivity: string;
     markDone: string;
     anyTime: string;
@@ -386,6 +391,28 @@ export type Dictionary = {
     spentReal: string;
     gap: string;
     afterEmpty: string;
+  };
+  itineraryPdf: {
+    open: string;
+    intro: string;
+    language: string;
+    travellersField: string;
+    travellersHint: string;
+    withNotes: string;
+    download: string;
+    send: string;
+    failed: string;
+    disclaimer: string;
+    heading: string;
+    travellers: string;
+    dates: string;
+    length: string;
+    people: string;
+    transport: string;
+    stays: string;
+    freeDay: string;
+    page: string;
+    footer: string;
   };
   exchange: {
     title: string;
@@ -769,6 +796,11 @@ export const en: Dictionary = {
     dayEmpty: 'Nothing planned for this day',
     unscheduled: 'Not on a day',
     unscheduledHint: "These fall outside the trip's dates. Tap one to move it.",
+    maybeTitle: 'If there’s time',
+    maybeHint: 'Places you’d like to see but haven’t put on a day. Tap one to give it a day.',
+    addMaybe: 'Add a place',
+    maybeDay: 'If there’s time (no day)',
+    maybeFieldHint: 'Kept under the itinerary. Pick a day later to fit it in.',
     deleteActivity: 'Delete stop',
     markDone: 'Mark as done',
     anyTime: 'Any time',
@@ -928,6 +960,30 @@ export const en: Dictionary = {
     spentReal: 'Spent',
     gap: 'Difference',
     afterEmpty: 'Nothing entered yet. Fill in the real amounts below.',
+  },
+  itineraryPdf: {
+    open: 'Export PDF',
+    intro: 'Your itinerary as a PDF to keep on your phone or print.',
+    language: 'Language in the PDF',
+    travellersField: 'Traveller names (optional)',
+    travellersHint: 'As in the passport. Only put in the file, not saved.',
+    withNotes: 'Include my notes',
+    download: 'Download PDF',
+    send: 'Send or save to…',
+    failed: "Couldn't make the PDF. Please try again.",
+    disclaimer:
+      'Supports your story at the border, but carry your return ticket, hotel booking and insurance too.',
+    heading: 'Travel itinerary',
+    travellers: 'Travellers',
+    dates: 'Dates',
+    length: 'Length',
+    people: 'People',
+    transport: 'Transport',
+    stays: 'Accommodation',
+    freeDay: 'Free day',
+    page: 'Page {n} of {total}',
+    footer:
+      'Prepared by the traveller on {date}. A personal itinerary, not a booking confirmation.',
   },
   exchange: {
     title: 'Money exchange',

@@ -28,7 +28,7 @@ export function PeriodPicker({
 }) {
   const { t } = useI18n();
   const dateInput =
-    'min-h-11 w-full min-w-0 rounded-xl border border-line bg-paper px-3 text-[0.9375rem] outline-none focus:border-ink';
+    'min-h-11 w-full min-w-0 rounded-xl border border-line bg-paper px-3 text-[max(16px,0.9375rem)] outline-none focus:border-ink';
 
   return (
     <div className="space-y-3">
@@ -67,7 +67,7 @@ export function PeriodPicker({
           </button>
         </div>
       ) : kind === 'custom' ? (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
           <label className="min-w-0">
             <span className="field-label mb-1 block">{t.dashboard.from}</span>
             <input

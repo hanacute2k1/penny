@@ -59,7 +59,7 @@ function SheetBody({ item, date, stop, onSave, onDelete, onClose }: Props) {
     onChange: (v: number | null) => void,
     placeholder = '0',
   ) => (
-    <label className="block min-w-0">
+    <label className="block min-w-0 flex-1 basis-32">
       <span className="field-label mb-1.5 block truncate">{label}</span>
       <span className="flex min-h-12 items-center rounded-2xl border border-line bg-paper px-3 focus-within:border-ink">
         <AmountInput
@@ -106,7 +106,7 @@ function SheetBody({ item, date, stop, onSave, onDelete, onClose }: Props) {
           </>
         )}
 
-        <div className="mb-6 grid grid-cols-3 gap-2">
+        <div className="mb-6 flex flex-wrap gap-2">
           {amountField(sp.estimate, estimate, setEstimate)}
           {amountField(sp.deposit, deposit, setDeposit)}
           {amountField(sp.actual, actual, setActual, '—')}

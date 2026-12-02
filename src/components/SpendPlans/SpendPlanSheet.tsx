@@ -146,7 +146,7 @@ function SheetBody({ onClose, initial, categories, onSave }: SheetProps) {
         />
       </div>
 
-      <div className="mb-5 grid grid-cols-2 gap-3">
+      <div className="mb-5 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
         <label className="block min-w-0">
           <span className="field-label mb-1.5 block">{t.spendPlans.startDate}</span>
           <input
@@ -210,7 +210,7 @@ function SheetBody({ onClose, initial, categories, onSave }: SheetProps) {
                   aria-label={t.spendPlans.itemPlaceholder}
                   className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 outline-none placeholder:text-ink-muted focus:border-ink"
                 />
-                <div className="flex min-h-11 w-28 shrink-0 items-center rounded-xl border border-line bg-paper px-3 focus-within:border-ink">
+                <div className="flex min-h-11 w-32 max-w-[42%] shrink-0 items-center rounded-xl border border-line bg-paper px-2.5 focus-within:border-ink">
                   <AmountInput
                     value={item.estimate || null}
                     onChange={(estimate) => updateItem(index, { estimate: estimate ?? 0 })}

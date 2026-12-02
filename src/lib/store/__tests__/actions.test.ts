@@ -216,6 +216,16 @@ describe('spend plans', () => {
     expect(food).toMatchObject({ from: undefined, fromLat: undefined, endDate: undefined });
   });
 
+  it('keeps a place for spare time without a time, and never as a stay or ride', () => {
+    const input = { date: '2026-11-20', time: '10:00', title: 'Bảo tàng', kind: 'see' as const };
+    expect(actions.newPlanActivity({ ...input, maybe: true })).toMatchObject({
+      maybe: true,
+      time: undefined,
+    });
+    expect(actions.newPlanActivity({ ...input, kind: 'stay', maybe: true }).maybe).toBeUndefined();
+    expect(actions.newPlanActivity({ ...input, kind: 'move', maybe: true }).maybe).toBeUndefined();
+  });
+
   it('reorders stops by handing their time slots out again', () => {
     const p = plan();
     const at = (title: string, time?: string) =>

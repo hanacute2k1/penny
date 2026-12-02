@@ -151,13 +151,12 @@ function SpendPlanCard({ plan, phase }: { plan: SpendPlan; phase: SpendPlanPhase
   const summary = summarizeSpendPlan(plan);
 
   const days = planDays(plan).length;
+  const stopCount = plan.activities.filter((a) => !a.maybe).length;
   const when = [
     formatPlanDates(plan, locale),
     days > 1 ? tx(t.spendPlans.dayCount, { count: days }) : null,
     plan.people > 1 ? tx(t.spendPlans.peopleCount, { count: plan.people }) : null,
-    plan.activities.length
-      ? tx(t.spendPlans.activityCount, { count: plan.activities.length })
-      : null,
+    stopCount ? tx(t.spendPlans.activityCount, { count: stopCount }) : null,
   ]
     .filter(Boolean)
     .join(' · ');

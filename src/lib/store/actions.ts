@@ -566,9 +566,11 @@ function cleanActivityInput(input: PlanActivityInput) {
     (input.kind === 'stay'
       ? (input.endDate as string) > input.date
       : isMove && (input.endDate as string) >= input.date);
+  // A place for spare time has no time of day, and is never a stay or a ride.
+  const maybe = Boolean(input.maybe) && input.kind !== 'stay' && !isMove;
   return {
     date: input.date,
-    time: cleanTime(input.time),
+    time: maybe ? undefined : cleanTime(input.time),
     title: input.title.trim(),
     place: input.place?.trim() || undefined,
     mapUrl: input.mapUrl?.trim() || undefined,
@@ -582,6 +584,7 @@ function cleanActivityInput(input: PlanActivityInput) {
     kind: input.kind,
     endDate: hasEnd ? input.endDate : undefined,
     endTime: hasEnd ? cleanTime(input.endTime) : undefined,
+    maybe: maybe || undefined,
   };
 }
 

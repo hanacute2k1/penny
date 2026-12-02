@@ -139,7 +139,7 @@ export function TransactionsView() {
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
               aria-label={t.transactions.category}
-              className="min-h-12 min-w-0 rounded-xl border border-line bg-surface px-3 text-[0.9375rem] font-medium outline-none focus:border-accent"
+              className="min-h-12 min-w-0 rounded-xl border border-line bg-surface px-3 text-[max(16px,0.9375rem)] font-medium outline-none focus:border-accent"
             >
               <option value="all">{t.transactions.allCategories}</option>
               {expenseCats.map((c) => (

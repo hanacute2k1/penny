@@ -156,7 +156,7 @@ export function FixedCostsView() {
             </div>
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <label className="block">
+            <label className="block min-w-0">
               <span className="field-label mb-1.5 block">{t.fixed.type}</span>
               <select
                 value={form.type}
@@ -175,7 +175,7 @@ export function FixedCostsView() {
                 <option value="income">{t.transactions.income}</option>
               </select>
             </label>
-            <label className="block">
+            <label className="block min-w-0">
               <span className="field-label mb-1.5 block">{t.fixed.dayOfMonth}</span>
               <input
                 type="number"

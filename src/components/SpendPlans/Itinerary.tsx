@@ -7,6 +7,7 @@ import {
   BedDouble,
   Bus,
   Check,
+  Lightbulb,
   LogIn,
   LogOut,
   MapPin,
@@ -26,6 +27,7 @@ import {
   isJourney,
   isOvernightJourney,
   itineraryByDay,
+  maybeStops,
   type ItineraryStop,
 } from '@/lib/helper/spendPlans';
 import type { PlanActivity, PlanActivityInput, SpendPlan } from '@/lib/type';
@@ -54,6 +56,13 @@ const dayId = (date: string) => `day-${date}`;
 export function Itinerary({ plan, onAdd, onEdit, onToggle, onRoute }: Props) {
   const { t, tx, locale } = useI18n();
   const { days, unscheduled } = itineraryByDay(plan);
+  const maybe = maybeStops(plan).map((activity): ItineraryStop => ({
+    key: activity.id,
+    activity,
+    role: 'visit',
+    date: activity.date,
+    done: activity.done,
+  }));
   const today = todayIso();
   const editable = Boolean(onAdd);
 
@@ -178,6 +187,33 @@ export function Itinerary({ plan, onAdd, onEdit, onToggle, onRoute }: Props) {
           <StopList stops={unscheduled} onEdit={onEdit} onToggle={onToggle} showDate />
         </section>
       ) : null}
+
+      {editable || maybe.length ? (
+        <section className="panel p-4 md:p-5">
+          <header className="mb-3 flex items-center gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-paper text-ink-soft">
+              <Lightbulb size={20} aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-semibold">{t.spendPlans.maybeTitle}</h3>
+              <p className="text-sm text-ink-muted">{t.spendPlans.maybeHint}</p>
+            </div>
+          </header>
+          {maybe.length ? (
+            <StopList stops={maybe} onEdit={onEdit} onToggle={onToggle} hideTime />
+          ) : null}
+          {editable ? (
+            <button
+              type="button"
+              onClick={() => onAdd?.(days[0]?.date ?? plan.startDate, { maybe: true, kind: 'see' })}
+              className="tap mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line text-[0.9375rem] font-semibold text-ink-soft hover:text-ink"
+            >
+              <Plus size={18} strokeWidth={2} aria-hidden="true" />
+              {t.spendPlans.addMaybe}
+            </button>
+          ) : null}
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -212,11 +248,14 @@ function StopList({
   onEdit,
   onToggle,
   showDate = false,
+  hideTime = false,
 }: {
   stops: ItineraryStop[];
   onEdit?: (activity: PlanActivity) => void;
   onToggle?: (activityId: string, part: 'main' | 'end') => void;
   showDate?: boolean;
+  /** Places with no day or time (kept for spare time). */
+  hideTime?: boolean;
 }) {
   const { t, tx, locale } = useI18n();
 
@@ -261,15 +300,17 @@ function StopList({
         return (
           <li key={stop.key} className="relative flex gap-3">
             {/* Time column */}
-            <span className="num w-12 shrink-0 pt-2 text-right text-sm font-semibold text-ink-soft">
-              {showDate
-                ? formatDayShort(stop.date, locale)
-                : (stop.time ?? (
-                    <span className="text-xs font-medium text-ink-muted">
-                      {t.spendPlans.anyTime}
-                    </span>
-                  ))}
-            </span>
+            {hideTime ? null : (
+              <span className="num w-12 shrink-0 pt-2 text-right text-sm font-semibold text-ink-soft">
+                {showDate
+                  ? formatDayShort(stop.date, locale)
+                  : (stop.time ?? (
+                      <span className="text-xs font-medium text-ink-muted">
+                        {t.spendPlans.anyTime}
+                      </span>
+                    ))}
+              </span>
+            )}
 
             {/* Badge on a vertical line linking the stops */}
             <span className="relative flex shrink-0 flex-col items-center">

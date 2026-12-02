@@ -225,7 +225,8 @@ function sortStops(stops: ItineraryStop[]): ItineraryStop[] {
 /**
  * The itinerary as one list per day, with each day's lodging before and after.
  * Stops whose date falls outside the plan (after its dates were changed) come
- * back in `unscheduled` so nothing is lost.
+ * back in `unscheduled` so nothing is lost. Places kept for spare time
+ * (`maybe`) are left out: see `maybeStops`.
  */
 export function itineraryByDay(plan: Pick<SpendPlan, 'startDate' | 'endDate' | 'activities'>): {
   days: ItineraryDay[];
@@ -235,13 +236,14 @@ export function itineraryByDay(plan: Pick<SpendPlan, 'startDate' | 'endDate' | '
   const byDate = new Map<string, ItineraryStop[]>(dates.map((d) => [d, []]));
   const unscheduled: ItineraryStop[] = [];
   for (const activity of plan.activities) {
+    if (activity.maybe) continue;
     for (const stop of activityStops(activity)) {
       const list = byDate.get(stop.date);
       if (list) list.push(stop);
       else unscheduled.push(stop);
     }
   }
-  const stays = plan.activities.filter(isOvernightStay);
+  const stays = plan.activities.filter((a) => !a.maybe && isOvernightStay(a));
   return {
     days: dates.map((date) => ({
       date,
@@ -253,6 +255,11 @@ export function itineraryByDay(plan: Pick<SpendPlan, 'startDate' | 'endDate' | '
     })),
     unscheduled: sortStops(unscheduled),
   };
+}
+
+/** Places to go if there's time, kept apart from the days, in the order added. */
+export function maybeStops(plan: Pick<SpendPlan, 'activities'>): PlanActivity[] {
+  return plan.activities.filter((a) => a.maybe);
 }
 
 /** Path that joins a plan to edit it together (needs an account or guest). */

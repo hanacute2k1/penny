@@ -256,6 +256,11 @@ export type PlanActivity = {
   done: boolean;
   /** The check-out / arrival stop is ticked off separately. */
   endDone?: boolean;
+  /**
+   * A place to go if there's time: kept under the itinerary, on no day. `date`
+   * then just holds the trip's first day. Never a stay or a ride.
+   */
+  maybe?: boolean;
 };
 
 /** Things to prepare or pack before leaving. */

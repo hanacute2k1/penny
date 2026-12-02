@@ -4,6 +4,7 @@ import {
   costName,
   costsByDay,
   itineraryByDay,
+  maybeStops,
   normalizeSpendPlan,
   planDays,
   summarizeSpendPlan,
@@ -123,6 +124,25 @@ it('fills new fields on plans saved before them', () => {
   const plan = normalizeSpendPlan(old);
   expect(plan).toMatchObject({ people: 1, activities: [], checklist: [] });
   expect(plan.items[0].deposit).toBe(0);
+});
+
+describe('maybe stops', () => {
+  it('keeps places for spare time off the days, the costs and unscheduled', () => {
+    const plan = {
+      startDate: '2026-12-10',
+      endDate: '2026-12-11',
+      activities: [
+        activity('a', '2026-12-10', '09:00'),
+        { ...activity('m', '2026-12-10'), maybe: true },
+      ],
+      items: [],
+    };
+    const { days, unscheduled } = itineraryByDay(plan);
+    expect(days[0].stops.map((s) => s.activity.id)).toEqual(['a']);
+    expect(unscheduled).toEqual([]);
+    expect(costsByDay(plan).days[0].stops.map((s) => s.activity.id)).toEqual(['a']);
+    expect(maybeStops(plan).map((a) => a.id)).toEqual(['m']);
+  });
 });
 
 describe('costsByDay', () => {

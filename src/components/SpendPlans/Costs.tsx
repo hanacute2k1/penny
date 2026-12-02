@@ -331,7 +331,7 @@ function CostGroup({
                   />
                 </span>
               </button>
-              <span className="flex min-h-11 w-28 shrink-0 items-center rounded-xl border border-line bg-paper px-3 focus-within:border-ink">
+              <span className="flex min-h-11 w-32 max-w-[42%] shrink-0 items-center rounded-xl border border-line bg-paper px-2.5 focus-within:border-ink">
                 <AmountInput
                   value={before ? stop.item?.estimate || null : (stop.item?.actual ?? null)}
                   onChange={(value) => onStopAmount?.(stop, value)}

@@ -165,7 +165,7 @@ export function PlansView() {
             </div>
           </label>
           <div className="grid grid-cols-2 gap-2">
-            <label className="block">
+            <label className="block min-w-0">
               <span className="field-label mb-1.5 block">{t.plans.type}</span>
               <select
                 value={form.type}
@@ -184,7 +184,7 @@ export function PlansView() {
                 <option value="income">{t.transactions.income}</option>
               </select>
             </label>
-            <label className="block">
+            <label className="block min-w-0">
               <span className="field-label mb-1.5 block">{t.plans.dayOfMonth}</span>
               <input
                 type="number"

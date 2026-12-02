@@ -142,6 +142,7 @@ export const spendPlanSchema = z.object({
           .optional(),
         done: z.boolean(),
         endDone: z.boolean().optional(),
+        maybe: z.boolean().optional(),
       }),
     )
     .max(500)

@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeftRight, CalendarDays, Share2, Users } from 'lucide-react';
+import { ArrowLeftRight, CalendarDays, FileDown, Share2, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -25,6 +25,7 @@ import type { PlanActivity, PlanActivityInput } from '@/lib/type';
 import { ActivitySheet } from './ActivitySheet';
 import { Checklist } from './Checklist';
 import { Costs } from './Costs';
+import { ExportSheet } from './ExportSheet';
 import { Itinerary } from './Itinerary';
 import { RouteSheet } from './RouteSheet';
 import { ShareSheet } from './ShareSheet';
@@ -56,6 +57,7 @@ export function SpendPlanDetailView() {
   const [editOpen, setEditOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [exchangeOpen, setExchangeOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   /** Open activity form: a day to add to, or an existing stop to edit. */
   const [activityForm, setActivityForm] = useState<{
@@ -200,13 +202,23 @@ export function SpendPlanDetailView() {
         />
 
         {tab === 'itinerary' ? (
-          <Itinerary
-            plan={plan}
-            onAdd={(date, prefill) => setActivityForm({ date, prefill, activity: null })}
-            onEdit={(activity) => setActivityForm({ date: activity.date, activity })}
-            onToggle={(id, part) => togglePlanActivity(plan.id, id, part)}
-            onRoute={setRouteDay}
-          />
+          <>
+            <button
+              type="button"
+              onClick={() => setExportOpen(true)}
+              className="btn-secondary tap flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl font-semibold"
+            >
+              <FileDown size={19} aria-hidden="true" />
+              {t.itineraryPdf.open}
+            </button>
+            <Itinerary
+              plan={plan}
+              onAdd={(date, prefill) => setActivityForm({ date, prefill, activity: null })}
+              onEdit={(activity) => setActivityForm({ date: activity.date, activity })}
+              onToggle={(id, part) => togglePlanActivity(plan.id, id, part)}
+              onRoute={setRouteDay}
+            />
+          </>
         ) : tab === 'costs' ? (
           <Costs
             plan={plan}
@@ -266,6 +278,7 @@ export function SpendPlanDetailView() {
         onClose={() => setRouteDay(null)}
       />
 
+      <ExportSheet open={exportOpen} plan={plan} onClose={() => setExportOpen(false)} />
       <ExchangeSheet open={exchangeOpen} onClose={() => setExchangeOpen(false)} />
       <ShareSheet open={shareOpen} plan={plan} onClose={() => setShareOpen(false)} />
 
