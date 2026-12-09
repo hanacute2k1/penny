@@ -28,6 +28,7 @@ import { Costs } from './Costs';
 import { ExportSheet } from './ExportSheet';
 import { Itinerary } from './Itinerary';
 import { RouteSheet } from './RouteSheet';
+import { ScheduleSheet } from './ScheduleSheet';
 import { ShareSheet } from './ShareSheet';
 import { SpendPlanSheet } from './SpendPlanSheet';
 
@@ -47,6 +48,7 @@ export function SpendPlanDetailView() {
     addPlanActivity,
     updatePlanActivity,
     togglePlanActivity,
+    schedulePlanActivity,
     removePlanActivity,
     reorderPlanStops,
     addChecklistItem,
@@ -67,6 +69,8 @@ export function SpendPlanDetailView() {
   } | null>(null);
   /** Day whose route is open on the map. */
   const [routeDay, setRouteDay] = useState<string | null>(null);
+  /** Place kept for spare time being put on a day. */
+  const [scheduling, setScheduling] = useState<PlanActivity | null>(null);
 
   const plan = spendPlans.find((p) => p.id === planId);
 
@@ -217,6 +221,7 @@ export function SpendPlanDetailView() {
               onEdit={(activity) => setActivityForm({ date: activity.date, activity })}
               onToggle={(id, part) => togglePlanActivity(plan.id, id, part)}
               onRoute={setRouteDay}
+              onSchedule={setScheduling}
             />
           </>
         ) : tab === 'costs' ? (
@@ -276,6 +281,22 @@ export function SpendPlanDetailView() {
           setActivityForm({ date: activity.date, activity });
         }}
         onClose={() => setRouteDay(null)}
+      />
+
+      <ScheduleSheet
+        plan={plan}
+        activity={scheduling}
+        onPick={(date, time) => {
+          if (!scheduling) return;
+          schedulePlanActivity(plan.id, scheduling.id, date, time);
+          // Show where it went.
+          requestAnimationFrame(() =>
+            document
+              .getElementById(`day-${date}`)
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+          );
+        }}
+        onClose={() => setScheduling(null)}
       />
 
       <ExportSheet open={exportOpen} plan={plan} onClose={() => setExportOpen(false)} />

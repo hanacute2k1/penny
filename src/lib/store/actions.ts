@@ -610,6 +610,22 @@ export function updatePlanActivity(
   }));
 }
 
+/** Puts a place kept for spare time on a day of the trip, at a time if given. */
+export function schedulePlanActivity(
+  s: AppState,
+  planId: string,
+  activityId: string,
+  date: string,
+  time?: string,
+): AppState {
+  return patchPlan(s, planId, (p) => ({
+    ...p,
+    activities: p.activities.map((a) =>
+      a.id === activityId && a.maybe ? { ...a, date, time: cleanTime(time), maybe: undefined } : a,
+    ),
+  }));
+}
+
 /** Ticks a stop off; `end` ticks the check-out of a stay or the arrival of a trip. */
 export function togglePlanActivity(
   s: AppState,

@@ -226,6 +226,24 @@ describe('spend plans', () => {
     expect(actions.newPlanActivity({ ...input, kind: 'move', maybe: true }).maybe).toBeUndefined();
   });
 
+  it('moves a place for spare time onto a day, and leaves day stops alone', () => {
+    const p = plan();
+    const idea = actions.newPlanActivity({
+      date: '2026-11-20',
+      title: 'Chợ đêm',
+      kind: 'food',
+      maybe: true,
+    });
+    const stop = actions.newPlanActivity({ date: '2026-11-20', title: 'Hồ', kind: 'see' });
+    let s = actions.addSpendPlan(base(), p);
+    s = actions.addPlanActivity(actions.addPlanActivity(s, p.id, idea), p.id, stop);
+    s = actions.schedulePlanActivity(s, p.id, idea.id, '2026-11-21', '19:30');
+    s = actions.schedulePlanActivity(s, p.id, stop.id, '2026-11-22');
+    const [moved, kept] = s.spendPlans[0].activities;
+    expect(moved).toMatchObject({ date: '2026-11-21', time: '19:30', maybe: undefined });
+    expect(kept.date).toBe('2026-11-20');
+  });
+
   it('reorders stops by handing their time slots out again', () => {
     const p = plan();
     const at = (title: string, time?: string) =>

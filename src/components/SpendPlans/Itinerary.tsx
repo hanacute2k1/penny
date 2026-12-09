@@ -6,6 +6,7 @@ import {
   ArrowRightToLine,
   BedDouble,
   Bus,
+  CalendarPlus,
   Check,
   Lightbulb,
   LogIn,
@@ -42,6 +43,8 @@ type Props = {
   onToggle?: (activityId: string, part: 'main' | 'end') => void;
   /** Opens the day's route on the map. */
   onRoute?: (date: string) => void;
+  /** Puts a place kept for spare time on a day. */
+  onSchedule?: (activity: PlanActivity) => void;
 };
 
 const dayId = (date: string) => `day-${date}`;
@@ -53,7 +56,7 @@ const dayId = (date: string) => `day-${date}`;
  * or back shows where it leaves from and arrives. Multi-day trips get a row of
  * day chips on top and quick buttons for the ride there, the stay and the ride back.
  */
-export function Itinerary({ plan, onAdd, onEdit, onToggle, onRoute }: Props) {
+export function Itinerary({ plan, onAdd, onEdit, onToggle, onRoute, onSchedule }: Props) {
   const { t, tx, locale } = useI18n();
   const { days, unscheduled } = itineraryByDay(plan);
   const maybe = maybeStops(plan).map((activity): ItineraryStop => ({
@@ -200,7 +203,13 @@ export function Itinerary({ plan, onAdd, onEdit, onToggle, onRoute }: Props) {
             </div>
           </header>
           {maybe.length ? (
-            <StopList stops={maybe} onEdit={onEdit} onToggle={onToggle} hideTime />
+            <StopList
+              stops={maybe}
+              onEdit={onEdit}
+              onToggle={onToggle}
+              onMove={onSchedule}
+              hideTime
+            />
           ) : null}
           {editable ? (
             <button
@@ -249,6 +258,7 @@ function StopList({
   onToggle,
   showDate = false,
   hideTime = false,
+  onMove,
 }: {
   stops: ItineraryStop[];
   onEdit?: (activity: PlanActivity) => void;
@@ -256,6 +266,8 @@ function StopList({
   showDate?: boolean;
   /** Places with no day or time (kept for spare time). */
   hideTime?: boolean;
+  /** Shows a "Put on a day" button under each stop. */
+  onMove?: (activity: PlanActivity) => void;
 }) {
   const { t, tx, locale } = useI18n();
 
@@ -350,6 +362,16 @@ function StopList({
                 </span>
               ) : activity.place || activity.mapUrl ? (
                 <PlacePill text={activity.place} url={activity.mapUrl} label={name} />
+              ) : null}
+              {onMove ? (
+                <button
+                  type="button"
+                  onClick={() => onMove(activity)}
+                  className="tap mt-2 flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-paper px-3 text-sm font-semibold text-ink-soft hover:text-ink"
+                >
+                  <CalendarPlus size={15} aria-hidden="true" />
+                  {t.spendPlans.scheduleOpen}
+                </button>
               ) : null}
             </div>
 

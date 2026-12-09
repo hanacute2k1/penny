@@ -262,6 +262,11 @@ export type Dictionary = {
     addMaybe: string;
     maybeDay: string;
     maybeFieldHint: string;
+    scheduleOpen: string;
+    scheduleTitle: string;
+    scheduleTime: string;
+    scheduleDay: string;
+    scheduleDayFree: string;
     deleteActivity: string;
     markDone: string;
     anyTime: string;
@@ -797,10 +802,15 @@ export const en: Dictionary = {
     unscheduled: 'Not on a day',
     unscheduledHint: "These fall outside the trip's dates. Tap one to move it.",
     maybeTitle: 'If there’s time',
-    maybeHint: 'Places you’d like to see but haven’t put on a day. Tap one to give it a day.',
+    maybeHint: 'Places you’d like to see but haven’t put on a day yet.',
     addMaybe: 'Add a place',
     maybeDay: 'If there’s time (no day)',
     maybeFieldHint: 'Kept under the itinerary. Pick a day later to fit it in.',
+    scheduleOpen: 'Put on a day',
+    scheduleTitle: 'Put on which day?',
+    scheduleTime: 'Time (optional)',
+    scheduleDay: 'Day',
+    scheduleDayFree: 'Nothing yet',
     deleteActivity: 'Delete stop',
     markDone: 'Mark as done',
     anyTime: 'Any time',

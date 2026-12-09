@@ -110,6 +110,8 @@ type StoreActions = {
   addPlanActivity: (planId: string, input: PlanActivityInput) => void;
   updatePlanActivity: (planId: string, activityId: string, input: PlanActivityInput) => void;
   togglePlanActivity: (planId: string, activityId: string, part?: 'main' | 'end') => void;
+  /** Moves a place kept for spare time onto a day. */
+  schedulePlanActivity: (planId: string, activityId: string, date: string, time?: string) => void;
   /** New order for some stops; they swap time slots, the day's schedule stays. */
   reorderPlanStops: (planId: string, orderedIds: string[]) => void;
   removePlanActivity: (planId: string, activityId: string) => void;
@@ -501,6 +503,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       updatePlanActivity: run(actions.updatePlanActivity),
       togglePlanActivity: run(actions.togglePlanActivity),
+      schedulePlanActivity: run(actions.schedulePlanActivity),
       reorderPlanStops: run(actions.reorderPlanStops),
       removePlanActivity: run(actions.removePlanActivity),
       addChecklistItem: (planId, text) => {
